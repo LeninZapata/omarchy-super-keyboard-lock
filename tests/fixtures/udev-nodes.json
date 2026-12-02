@@ -1,0 +1,305 @@
+[
+ {
+  "event": "event0",
+  "name": "Power Button",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_BUS": "platform"
+  }
+ },
+ {
+  "event": "event1",
+  "name": "Power Button",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_BUS": "platform"
+  }
+ },
+ {
+  "event": "event2",
+  "name": "Elgato Stream Deck MK.2",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "0080",
+   "ID_VENDOR_ID": "0fd9"
+  }
+ },
+ {
+  "event": "event3",
+  "name": "Compx 2.4G Receiver",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_INPUT_KEYBOARD": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "fa61",
+   "ID_VENDOR_ID": "25a7"
+  }
+ },
+ {
+  "event": "event4",
+  "name": "Compx 2.4G Receiver Mouse",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_MOUSE": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "fa61",
+   "ID_VENDOR_ID": "25a7",
+   "ID_INPUT_TRACKBALL": "1"
+  }
+ },
+ {
+  "event": "event5",
+  "name": "Compx 2.4G Receiver",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "fa61",
+   "ID_VENDOR_ID": "25a7"
+  }
+ },
+ {
+  "event": "event6",
+  "name": "Compx 2.4G Receiver Consumer Control",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "fa61",
+   "ID_VENDOR_ID": "25a7"
+  }
+ },
+ {
+  "event": "event7",
+  "name": "Compx 2.4G Receiver System Control",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "fa61",
+   "ID_VENDOR_ID": "25a7"
+  }
+ },
+ {
+  "event": "event8",
+  "name": "Logitech G535 Wireless Gaming Headset Consumer Control",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "0ac4",
+   "ID_VENDOR_ID": "046d"
+  }
+ },
+ {
+  "event": "event9",
+  "name": "Compx 2.4G Receiver",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_INPUT_KEYBOARD": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "fa61",
+   "ID_VENDOR_ID": "25a7"
+  }
+ },
+ {
+  "event": "event10",
+  "name": "Compx 2.4G Receiver Mouse",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_MOUSE": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "fa61",
+   "ID_VENDOR_ID": "25a7",
+   "ID_INPUT_TRACKBALL": "1"
+  }
+ },
+ {
+  "event": "event11",
+  "name": "Compx 2.4G Receiver",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "fa61",
+   "ID_VENDOR_ID": "25a7"
+  }
+ },
+ {
+  "event": "event12",
+  "name": "Compx 2.4G Receiver Consumer Control",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "fa61",
+   "ID_VENDOR_ID": "25a7"
+  }
+ },
+ {
+  "event": "event13",
+  "name": "Compx 2.4G Receiver System Control",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "fa61",
+   "ID_VENDOR_ID": "25a7"
+  }
+ },
+ {
+  "event": "event14",
+  "name": "2.4G Mouse",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_INPUT_KEYBOARD": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "0169",
+   "ID_VENDOR_ID": "1ea7"
+  }
+ },
+ {
+  "event": "event15",
+  "name": "2.4G Mouse Keyboard",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "0169",
+   "ID_VENDOR_ID": "1ea7"
+  }
+ },
+ {
+  "event": "event16",
+  "name": "2.4G Mouse",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "0169",
+   "ID_VENDOR_ID": "1ea7"
+  }
+ },
+ {
+  "event": "event17",
+  "name": "2.4G Mouse",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_MOUSE": "1",
+   "ID_BUS": "usb",
+   "ID_MODEL_ID": "0169",
+   "ID_VENDOR_ID": "1ea7"
+  }
+ },
+ {
+  "event": "event18",
+  "name": "PC Speaker",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_BUS": "platform"
+  }
+ },
+ {
+  "event": "event19",
+  "name": "Eee PC WMI hotkeys",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_BUS": "platform"
+  }
+ },
+ {
+  "event": "event20",
+  "name": "HD-Audio Generic HDMI/DP,pcm=3",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_SWITCH": "1",
+   "ID_BUS": "pci"
+  }
+ },
+ {
+  "event": "event21",
+  "name": "HD-Audio Generic HDMI/DP,pcm=7",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_SWITCH": "1",
+   "ID_BUS": "pci"
+  }
+ },
+ {
+  "event": "event22",
+  "name": "HD-Audio Generic Rear Mic",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_SWITCH": "1",
+   "ID_BUS": "pci"
+  }
+ },
+ {
+  "event": "event23",
+  "name": "HD-Audio Generic Front Mic",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_SWITCH": "1",
+   "ID_BUS": "pci"
+  }
+ },
+ {
+  "event": "event24",
+  "name": "HD-Audio Generic Line",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_SWITCH": "1",
+   "ID_BUS": "pci"
+  }
+ },
+ {
+  "event": "event25",
+  "name": "HD-Audio Generic Line Out Front",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_SWITCH": "1",
+   "ID_BUS": "pci"
+  }
+ },
+ {
+  "event": "event26",
+  "name": "HD-Audio Generic Line Out Surround",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_SWITCH": "1",
+   "ID_BUS": "pci"
+  }
+ },
+ {
+  "event": "event27",
+  "name": "HD-Audio Generic Line Out CLFE",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_SWITCH": "1",
+   "ID_BUS": "pci"
+  }
+ },
+ {
+  "event": "event28",
+  "name": "HD-Audio Generic Front Headphone",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_SWITCH": "1",
+   "ID_BUS": "pci"
+  }
+ },
+ {
+  "event": "event29",
+  "name": "ydotoold virtual device",
+  "props": {
+   "ID_INPUT": "1",
+   "ID_INPUT_KEY": "1",
+   "ID_INPUT_KEYBOARD": "1"
+  }
+ }
+]

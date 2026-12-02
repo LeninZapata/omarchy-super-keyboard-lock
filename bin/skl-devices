@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Lista los dispositivos de entrada en FILAS bloqueables (ESQUEMA M1.T1, DATOS.md «Dispositivos detectados»).
+
+  skl-devices                               → JSON con los dispositivos de este equipo
+  skl-devices --hypr F.json --udev G.json   → lo mismo desde capturas (tests/fixtures)
+
+Salida: {"rows": [{key, name, kind, lockable, readable, hyprNames, eventPaths}],
+         "others": [{hyprName, name, why}]}
+
+Hyprland llama «teclado» a todo lo que emite teclas (botones de encendido, auriculares, la parte
+teclado de un ratón). udev separa los teclados de verdad (`ID_INPUT_KEYBOARD=1`) y da el vid:pid.
+Se cruzan por el nombre en slug (Hyprland lo pasa a minúsculas, cambia espacios por guiones y
+añade -1, -2… a los repetidos), como en Keyboard Cleaner (REF-1, MIT, aviso en LICENSE).
+
+Una fila = un `key` = vid:pid:slug. Lo que Hyprland lista como teclado va a la fila del teclado de
+su vid:pid (si udev le ve un teclado de verdad); lo que lista como ratón, a la del ratón. Nunca se
+decide por el nombre.
+Nunca se bloquean: virtuales (sin vid:pid, `ydotoold`),
+botones de encendido, hotkeys, ni aparatos sin teclado ni ratón (Stream Deck, auriculares).
+"""
+import json, os, re, subprocess, sys
+
+TEST_VIRTUAL = "ydotoold-virtual-device"
+
+
+def slug(name):
+    return name.lower().replace(" ", "-")
+
+
+def strip_suffix(s):
+    return re.sub(r"-\d+$", "", s)
+
+
+def udev_from_db(text, sysfs="/sys/class/input"):
+    """`udevadm info --export-db` → [{event, name, props}] solo de /dev/input/eventN."""
+    nodes = []
+    for block in text.split("\n\n"):
+        props, devname = {}, None
+        for line in block.splitlines():
+            if line.startswith("N: input/event"):
+                devname = line[3:].split("/", 1)[1]
+            elif line.startswith("E: ") and "=" in line:
+                k, v = line[3:].split("=", 1)
+                props[k] = v
+        if not devname:
+            continue
+        try:
+            with open(os.path.join(sysfs, devname, "device", "name")) as f:
+                name = f.read().strip()
+        except OSError:
+            continue
+        keep = {k: v for k, v in props.items() if k.startswith("ID_INPUT") or k in ("ID_VENDOR_ID", "ID_MODEL_ID")}
+        nodes.append({"event": devname, "name": name, "props": keep})
+    return nodes
+
+
+def classify(hypr, nodes, can_read=None):
+    can_read = can_read or (lambda path: os.access(path, os.R_OK))
+    by_slug = {}
+    for n in nodes:
+        by_slug.setdefault(slug(n["name"]), []).append(n)
+
+    def resolve(hname):
+        s = hname
+        while True:
+            if s in by_slug:
+                return by_slug[s]
+            t = strip_suffix(s)
+            if t == s:
+                return []
+            s = t
+
+    def vidpid(ns):
+        for n in ns:
+            p = n["props"]
+            if p.get("ID_VENDOR_ID") and p.get("ID_MODEL_ID"):
+                return p["ID_VENDOR_ID"] + ":" + p["ID_MODEL_ID"]
+        return None
+
+    # Se clasifica por lo que udev dice de cada interfaz, NUNCA por el nombre: el receptor de un kit
+    # teclado+ratón puede llamarse «2.4G Mouse» y ser el teclado con el que se escribe (medido el
+    # 2026-11-28: las pulsaciones de Lenin entraban por event14 «2.4G Mouse», ID_INPUT_KEYBOARD=1).
+    is_kbd = lambda n: n["props"].get("ID_INPUT_KEYBOARD") == "1"
+    is_mouse = lambda n: n["props"].get("ID_INPUT_MOUSE") == "1" or n["props"].get("ID_INPUT_TOUCHPAD") == "1"
+    is_touch = lambda n: n["props"].get("ID_INPUT_TOUCHPAD") == "1" or n["props"].get("ID_INPUT_TOUCHSCREEN") == "1"
+
+    group_nodes = {}
+    for n in nodes:
+        vp = vidpid([n])
+        if vp:
+            group_nodes.setdefault(vp, []).append(n)
+
+    rows, others = {}, []
+    entries = [(d["name"], "keyboard") for d in hypr.get("keyboards", [])] + \
+              [(d["name"], "pointer") for d in hypr.get("mice", [])] + \
+              [(d.get("name", ""), "pointer") for d in hypr.get("touch", []) + hypr.get("tablets", [])]
+
+    for hname, origin in entries:
+        ns = resolve(hname)
+        label = ns[0]["name"] if ns else hname
+        if strip_suffix(hname) == TEST_VIRTUAL or hname == TEST_VIRTUAL:
+            others.append({"hyprName": hname, "name": label, "why": "virtual"})
+            continue
+        vp = vidpid(ns)
+        if not vp:
+            why = "virtual" if not ns or hname.startswith("hl-virtual") else "system"
+            others.append({"hyprName": hname, "name": label, "why": why})
+            continue
+        g = group_nodes.get(vp, [])
+        kbd_nodes = [n for n in g if is_kbd(n)]
+        mouse_nodes = [n for n in g if is_mouse(n)]
+        if origin == "pointer":
+            if not mouse_nodes:
+                others.append({"hyprName": hname, "name": label, "why": "no-pointer"})
+                continue
+            base = mouse_nodes[0]
+            kind = "touch" if is_touch(base) else "mouse"
+        elif kbd_nodes:
+            base, kind = kbd_nodes[0], "keyboard"
+        else:
+            others.append({"hyprName": hname, "name": label, "why": "no-keyboard"})
+            continue
+        key = vp + ":" + slug(base["name"])
+        # Teclado y ratón del mismo receptor con el mismo nombre: la fila del ratón lleva «:pointer».
+        if kind != "keyboard" and kbd_nodes and slug(kbd_nodes[0]["name"]) == slug(base["name"]):
+            key += ":pointer"
+        row = rows.setdefault(key, {"key": key, "name": base["name"], "kind": kind, "hyprNames": [], "events": set()})
+        row["hyprNames"].append(hname)
+        row["events"].update(n["event"] for n in ns if vidpid([n]) == vp)
+
+    # La parte ratón de un receptor que también es teclado (mismo vid:pid): `pairName` = el nombre del
+    # teclado, para que la interfaz diga «<teclado> · parte ratón» y no parezcan dos aparatos.
+    kb_by_vp = {":".join(r["key"].split(":")[:2]): r["name"] for r in rows.values() if r["kind"] == "keyboard"}
+    for r in rows.values():
+        vp = ":".join(r["key"].split(":")[:2]) if not r["key"].startswith("virt:") else None
+        if r["kind"] != "keyboard":
+            if r["key"] == "virt:" + TEST_VIRTUAL + "-pointer":
+                r["pairName"] = r["name"]
+            elif vp in kb_by_vp:
+                r["pairName"] = kb_by_vp[vp]
+    out = []
+    for r in rows.values():
+        paths = ["/dev/input/" + e for e in sorted(r.pop("events"), key=lambda e: int(e[5:]))]
+        r["eventPaths"] = paths
+        r["lockable"] = True
+        r["readable"] = bool(paths) and all(can_read(p) for p in paths)
+        out.append(r)
+    out.sort(key=lambda r: ({"keyboard": 0, "mouse": 1, "touch": 2}[r["kind"]], r["name"].lower()))
+    return {"rows": out, "others": others}
+
+
+def main(argv):
+    if "--hypr" in argv:
+        hypr = json.load(open(argv[argv.index("--hypr") + 1]))
+        nodes = json.load(open(argv[argv.index("--udev") + 1]))
+        res = classify(hypr, nodes, can_read=lambda p: True)
+    else:
+        try:
+            hypr = json.loads(subprocess.run(["hyprctl", "devices", "-j"], capture_output=True, text=True, timeout=5).stdout)
+            db = subprocess.run(["udevadm", "info", "--export-db"], capture_output=True, text=True, timeout=10).stdout
+        except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+            print(json.dumps({"ok": False, "error": "devices.read", "detail": type(e).__name__}))
+            return 1
+        res = classify(hypr, udev_from_db(db))
+    print(json.dumps({"ok": True, "data": res}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

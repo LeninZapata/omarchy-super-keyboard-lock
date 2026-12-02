@@ -1,0 +1,248 @@
+{
+"mice": [
+    {
+        "address": "0x558aab3bad20",
+        "name": "compx-2.4g-receiver-mouse",
+        "defaultSpeed": 0.00000,
+        "scrollFactor": -1.00
+    },    {
+        "address": "0x558aab3e9c90",
+        "name": "compx-2.4g-receiver-consumer-control-1",
+        "defaultSpeed": 0.00000,
+        "scrollFactor": -1.00
+    },    {
+        "address": "0x558aab46fc90",
+        "name": "2.4g-mouse-keyboard-1",
+        "defaultSpeed": 0.00000,
+        "scrollFactor": -1.00
+    },    {
+        "address": "0x558aab4700f0",
+        "name": "2.4g-mouse-1",
+        "defaultSpeed": 0.00000,
+        "scrollFactor": -1.00
+    },    {
+        "address": "0x558aab4d60e0",
+        "name": "compx-2.4g-receiver-mouse-1",
+        "defaultSpeed": 0.00000,
+        "scrollFactor": -1.00
+    },    {
+        "address": "0x558aab575290",
+        "name": "compx-2.4g-receiver-consumer-control-3",
+        "defaultSpeed": 0.00000,
+        "scrollFactor": -1.00
+    },    {
+        "address": "0x558aabb4dea0",
+        "name": "ydotoold-virtual-device-1",
+        "defaultSpeed": 0.00000,
+        "scrollFactor": -1.00
+    }
+],
+"keyboards": [
+    {
+        "address": "0x558aaa71d290",
+        "name": "compx-2.4g-receiver",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab3ad450",
+        "name": "compx-2.4g-receiver-consumer-control",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab3ea5d0",
+        "name": "compx-2.4g-receiver-system-control",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab3cabd0",
+        "name": "2.4g-mouse",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab412e40",
+        "name": "2.4g-mouse-keyboard",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab46f090",
+        "name": "elgato-stream-deck-mk.2",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab4b2c60",
+        "name": "compx-2.4g-receiver-1",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab4d52d0",
+        "name": "compx-2.4g-receiver-consumer-control-2",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab5756f0",
+        "name": "compx-2.4g-receiver-system-control-1",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab5c9760",
+        "name": "logitech-g535-wireless-gaming-headset-consumer-control",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab5bac50",
+        "name": "power-button",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab64a910",
+        "name": "power-button-1",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab68c250",
+        "name": "eee-pc-wmi-hotkeys",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aab63a410",
+        "name": "ydotoold-virtual-device",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": false
+    },    {
+        "address": "0x558aafe6b590",
+        "name": "hl-virtual-keyboard-fcitx5",
+        "rules": "",
+        "model": "",
+        "layout": "latam",
+        "variant": "",
+        "options": "omarchy:shift_caps_compose",
+        "active_layout_index": 0,
+        "active_keymap": "Spanish (Latin American)",
+        "capsLock": false,
+        "numLock": true,
+        "main": true
+    }
+],
+"tablets": [
+
+],
+"touch": [
+
+],
+"switches": [
+
+]
+}
+

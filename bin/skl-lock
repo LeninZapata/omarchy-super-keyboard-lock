@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Apaga y enciende dispositivos en Hyprland y lleva state.json (ESQUEMA M2.T1-T2, DATOS.md).
+
+  skl-lock off <key> <reason> <until|-> <hyprName>…   apunta el lock, espera teclas sueltas, apaga
+  skl-lock on <key>                                   enciende lo de ese lock y lo borra del estado
+  skl-lock on-all [--every-device]                    enciende todo lo del estado (vigía, arranque)
+  skl-lock reapply                                    vuelve a apagar lo vigente (tras recargar Hyprland)
+  skl-lock status                                     el estado
+  skl-lock keys-down                                  teclas pulsadas ahora (códigos evdev)
+
+Salida: una línea JSON {ok, error, data}; data = el estado tras la orden.
+
+Mecanismo (de Keyboard Cleaner, REF-1, MIT; aviso en LICENSE): `hl.device({enabled=false})` corta
+TODO lo del dispositivo dentro de Hyprland. Antes se espera a que se suelten las teclas: una tecla
+pulsada al apagar nunca entrega su «soltar» y queda pegada en la ventana activa. `hyprctl eval`
+solo responde «ok», así que la sonda escribe su resultado en un archivo.
+
+Nunca un teclado muerto: el estado vive solo en $XDG_RUNTIME_DIR (tmpfs) y el lock se apunta ANTES
+de apagar nada (si este proceso muere a medias, `on-all` sabe qué encender). Encender nunca se
+rinde a medias, y un lock solo se borra del estado cuando todo lo suyo volvió.
+"""
+import datetime, fcntl, json, os, subprocess, sys, time
+
+RUN = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "super-keyboard-lock")
+STATE = os.path.join(RUN, "state.json")
+PROBE = os.path.join(RUN, "keyprobe")
+KEY_TIMEOUT = float(os.environ.get("SKL_KEY_TIMEOUT", "5"))
+HYPR_TIMEOUT = 3   # una orden de hyprctl colgada se mata (subprocess: KILL) y se sigue (M2.T1.S3)
+VALID_REASONS = ("manual", "idle", "plug", "app", "schedule")
+
+
+def ensure_dir():
+    os.makedirs(RUN, mode=0o700, exist_ok=True)
+    os.chmod(RUN, 0o700)
+
+
+def lua_str(s):
+    eq = ""
+    while ("]" + eq + "]") in s:
+        eq += "="
+    return "[" + eq + "[" + s + "]" + eq + "]"
+
+
+def hypr_eval(code):
+    try:
+        r = subprocess.run(["hyprctl", "eval", code], capture_output=True, text=True, timeout=HYPR_TIMEOUT)
+        return r.returncode == 0 and "ok" in r.stdout.lower()
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def set_enabled(name, value):
+    return hypr_eval("hl.device({ name = %s, enabled = %s })" % (lua_str(name), "true" if value else "false"))
+
+
+def keys_down():
+    """Lista de códigos pulsados, o None si la sonda no corrió."""
+    ensure_dir()
+    try:
+        os.unlink(PROBE)
+    except FileNotFoundError:
+        pass
+    hypr_eval("local d={} for kc=1,255 do if hl.is_key_down(kc) then d[#d+1]=kc end end "
+              "local f=io.open(%s,'w') if f then f:write('ok:'..table.concat(d,',')) f:close() end" % lua_str(PROBE))
+    try:
+        with open(PROBE) as f:
+            raw = f.read()
+    except OSError:
+        return None
+    # Lo escribe Hyprland con su máscara (644): se borra en cuanto se lee.
+    try:
+        os.unlink(PROBE)
+    except OSError:
+        pass
+    if not raw.startswith("ok:"):
+        return None
+    return [int(x) for x in raw[3:].split(",") if x]
+
+
+def wait_released():
+    """True si quedó todo suelto; False si se agotó el tiempo (se apaga igual)."""
+    end = time.monotonic() + KEY_TIMEOUT
+    while time.monotonic() < end:
+        held = keys_down()
+        if held == []:
+            return True
+        time.sleep(0.1)
+    return False
+
+
+def load():
+    try:
+        with open(STATE) as f:
+            s = json.load(f)
+        if isinstance(s, dict) and isinstance(s.get("locks"), dict):
+            return s
+    except (OSError, ValueError):
+        pass
+    return {"schemaVersion": 1, "locks": {}}
+
+
+def save(s):
+    ensure_dir()
+    if not s["locks"]:
+        try:
+            os.unlink(STATE)
+        except FileNotFoundError:
+            pass
+        return
+    tmp = STATE + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(s, f)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, STATE)
+
+
+def now_iso():
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def out(ok, data=None, error=None):
+    print(json.dumps({"ok": ok, "error": error, "data": data}))
+    return 0 if ok else 1
+
+
+def cmd_off(args):
+    if len(args) < 4:
+        return out(False, error="usage")
+    key, reason, until, names = args[0], args[1], args[2], args[3:]
+    if reason not in VALID_REASONS:
+        return out(False, error="reason")
+    s = load()
+    prev = s["locks"].get(key, {})
+    s["locks"][key] = {"hyprNames": sorted(set(prev.get("hyprNames", []) + names)), "reason": reason,
+                       "lockedAt": prev.get("lockedAt") or now_iso(), "until": None if until == "-" else until}
+    save(s)   # la intención primero
+    clean = wait_released()
+    failed = [n for n in names if not set_enabled(n, False)]
+    data = {"state": s, "keysTimeout": not clean}
+    if failed:
+        # Lo que no se pudo apagar no debe quedar a medias: se enciende lo de este lock y se borra.
+        for n in names:
+            set_enabled(n, True)
+        s["locks"].pop(key, None)
+        save(s)
+        return out(False, {"state": s, "failed": failed}, "lock.failed")
+    return out(True, data)
+
+
+def cmd_on(args):
+    if len(args) != 1:
+        return out(False, error="usage")
+    s = load()
+    lock = s["locks"].get(args[0])
+    if not lock:
+        return out(True, {"state": s})
+    failed = [n for n in lock["hyprNames"] if not set_enabled(n, True)]
+    if failed:
+        return out(False, {"state": s, "failed": failed}, "unlock.failed")
+    s["locks"].pop(args[0], None)
+    save(s)
+    return out(True, {"state": s})
+
+
+def cmd_on_all(args):
+    s = load()
+    names = sorted({n for l in s["locks"].values() for n in l.get("hyprNames", [])})
+    if "--every-device" in args:
+        try:
+            d = json.loads(subprocess.run(["hyprctl", "devices", "-j"], capture_output=True, text=True, timeout=HYPR_TIMEOUT).stdout)
+            names = sorted(set(names) | {x["name"] for x in d.get("keyboards", []) + d.get("mice", [])})
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            pass
+    failed = [n for n in names if not set_enabled(n, True)]
+    if failed:
+        return out(False, {"state": s, "failed": failed}, "unlock.failed")
+    s["locks"] = {}
+    save(s)
+    return out(True, {"state": s})
+
+
+def cmd_reapply(args):
+    s = load()
+    names = sorted({n for l in s["locks"].values() for n in l.get("hyprNames", [])})
+    if names:
+        wait_released()
+    failed = [n for n in names if not set_enabled(n, False)]
+    return out(not failed, {"state": s, "failed": failed}, "lock.failed" if failed else None)
+
+
+def main(argv):
+    if len(argv) < 2:
+        print(__doc__.strip().split("\n\n")[0])
+        return 2
+    cmd, args = argv[1], argv[2:]
+    if cmd == "keys-down":
+        k = keys_down()
+        return out(k is not None, k, None if k is not None else "probe")
+    if cmd == "status":
+        return out(True, {"state": load()})
+    ensure_dir()
+    # Un candado de archivo: dos órdenes a la vez no se pisan el estado.
+    with open(os.path.join(RUN, ".lock"), "w") as lk:
+        os.chmod(os.path.join(RUN, ".lock"), 0o600)
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        fn = {"off": cmd_off, "on": cmd_on, "on-all": cmd_on_all, "reapply": cmd_reapply}.get(cmd)
+        if not fn:
+            return out(False, error="usage")
+        return fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

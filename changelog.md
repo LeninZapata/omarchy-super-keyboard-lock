@@ -1,0 +1,21 @@
+# Changelog — Super Keyboard Lock
+
+> What changed, by version (newest first; the last 10 are kept).
+
+## 0.1.0 - 2026-11-30 14:40
+---
+- [feature] Lock a specific keyboard or mouse from the bar popup; each device is armed one by one and new devices start unarmed
+- [feature] Automatic locks per device: when the computer is idle, while another keyboard is connected, while chosen apps are in front, during a time window on chosen days
+- [feature] Unlock with N right or middle clicks (works without /dev/input access) or by holding a recorded key combination
+- [feature] Optional max lock time; a released automatic lock waits until its condition ends
+- [feature] Rules window behind the system password: Default / No / Yes per device and a Settings tab with the defaults
+- [feature] Never stuck: locking the screen, a shell restart or crash (watchdog) turns everything back on; the last device that can unlock is never locked
+- [feature] Notification when a device locks by itself, with how to unlock it
+- [feature] English and Spanish interface
+- [update] Devices are grouped by their udev interface, never by name: a keyboard kit whose receiver is called «Mouse» shows as a keyboard plus its mouse
+- [update] Each device shows a muted badge with its kind (keyboard, mouse, touch)
+- [update] The rules window opens small on the password and grows to its content
+- [update] A rule left on «Default» says what the default is, and the details of a rule that is off look dimmed
+- [fix] The notice without /dev/input access no longer says mouse clicks cannot unlock (they can)
+- [fix] Mouse clicks and held keys stopped unlocking once a second device locked or a rule changed while locked: the reader got stuck restarting in a loop and the shell used half a CPU
+- [fix] A hung lock call is replaced only after the old one has really ended

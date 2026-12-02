@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "leninzapata.super-keyboard-lock",
+  "name": "Super Keyboard Lock",
+  "version": "0.1.0",
+  "author": "leninzapata",
+  "license": "MIT",
+  "description": "Lock a specific keyboard or mouse by hand or automatically (idle, another keyboard, an app, a schedule) and unlock it your way. Never leaves you without a keyboard",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Super Keyboard Lock",
+    "description": "Lists your keyboards and mice, each with a quick switch, and shows what is locked",
+    "category": "System",
+    "allowMultiple": false
+  }
+}
