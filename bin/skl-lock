@@ -139,12 +139,17 @@ def cmd_off(args):
     failed = [n for n in names if not set_enabled(n, False)]
     data = {"state": s, "keysTimeout": not clean}
     if failed:
-        # Lo que no se pudo apagar no debe quedar a medias: se enciende lo de este lock y se borra.
-        for n in names:
-            set_enabled(n, True)
-        s["locks"].pop(key, None)
+        # Lo que no se pudo apagar no debe quedar a medias: se enciende lo de esta orden. El
+        # registro solo se suelta de lo que de verdad volvió: lo que siga apagado se queda en el
+        # estado para que el vigía y `on-all` lo sigan encendiendo (reparo del marketplace, #16601).
+        stuck = [n for n in names if not set_enabled(n, True)]
+        kept = sorted(set(prev.get("hyprNames", [])) | set(stuck))
+        if kept:
+            s["locks"][key] = dict(prev or s["locks"][key], hyprNames=kept)
+        else:
+            s["locks"].pop(key, None)
         save(s)
-        return out(False, {"state": s, "failed": failed}, "lock.failed")
+        return out(False, {"state": s, "failed": failed, "stuck": stuck}, "lock.failed")
     return out(True, data)
 
 

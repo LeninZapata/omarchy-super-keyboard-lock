@@ -2,6 +2,12 @@
 
 > What changed, by version (newest first; the last 10 are kept).
 
+## 0.1.1 - 2026-12-07 18:19
+---
+- [fix] If a lock fails and a device cannot be turned back on, it stays in the lock record, so the watchdog and «unlock all» keep turning it on (before, the record was dropped)
+- [fix] A failed re-lock of an already locked device keeps its previous lock instead of forgetting it
+- [fix] The watchdog also starts after a failed lock that left something off
+
 ## 0.1.0 - 2026-11-30 14:40
 ---
 - [feature] Lock a specific keyboard or mouse from the bar popup; each device is armed one by one and new devices start unarmed

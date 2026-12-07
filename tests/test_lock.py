@@ -11,6 +11,10 @@ open(log, "a").write(" ".join(sys.argv[1:]) + "\n")
 code = sys.argv[2] if len(sys.argv) > 2 else ""
 if os.environ.get("FAKE_HANG") and "enabled = false" in code:
     time.sleep(10)
+for env, flag in (("FAKE_FAIL_OFF", "enabled = false"), ("FAKE_FAIL_ON", "enabled = true")):
+    for n in filter(None, os.environ.get(env, "").split(",")):
+        if flag in code and "[[%s]]" % n in code:
+            print("error"); sys.exit(0)
 if "is_key_down" in code:
     m = re.search(r"io.open\(\[=*\[(.*?)\]=*\]", code)
     open(m.group(1), "w").write("ok:" + os.environ.get("FAKE_KEYS", ""))
@@ -73,6 +77,32 @@ class SklLock(unittest.TestCase):
         self.assertEqual(r["error"], "lock.failed")
         self.assertNotIn("k1", r["data"]["state"]["locks"])
         self.assertIn("name = [[dev-a]], enabled = true", self.calls())
+
+    def test_failed_lock_keeps_record_of_what_stays_off(self):
+        # Reparo del marketplace (#16601): si el encendido de vuelta falla, el registro se queda.
+        r = self.run_lock("off", "k1", "manual", "-", "dev-a", "dev-b", FAKE_FAIL_OFF="dev-b", FAKE_FAIL_ON="dev-a")
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["data"]["stuck"], ["dev-a"])
+        self.assertEqual(r["data"]["state"]["locks"]["k1"]["hyprNames"], ["dev-a"])
+        self.assertTrue(os.path.exists(self.state_path()))   # el vigía sigue vivo
+        r = self.run_lock("on-all")
+        self.assertTrue(r["ok"])
+        self.assertFalse(os.path.exists(self.state_path()))
+
+    def test_failed_lock_with_full_rollback_drops_record(self):
+        r = self.run_lock("off", "k1", "manual", "-", "dev-a", "dev-b", FAKE_FAIL_OFF="dev-b")
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["data"]["stuck"], [])
+        self.assertNotIn("k1", r["data"]["state"]["locks"])
+        self.assertFalse(os.path.exists(self.state_path()))
+
+    def test_failed_relock_keeps_previous_lock(self):
+        self.run_lock("off", "k1", "manual", "-", "dev-a")
+        r = self.run_lock("off", "k1", "idle", "-", "dev-b", FAKE_FAIL_OFF="dev-b")
+        self.assertFalse(r["ok"])
+        lock = r["data"]["state"]["locks"]["k1"]
+        self.assertEqual(lock["hyprNames"], ["dev-a"])
+        self.assertEqual(lock["reason"], "manual")
 
     def test_on_all_and_reapply(self):
         self.run_lock("off", "k1", "manual", "-", "dev-a")

@@ -149,10 +149,9 @@ Item {
     pending = withKey(pending, key, true)
     helper(["off", key, reason || "manual", until].concat(r.hyprNames), function(res) {
       root.pending = withKey(root.pending, key, false)
-      if (res.ok) {
-        root.startWatchdog()
-        if (reason && reason !== "manual") root.notifyLocked(key, reason)
-      }
+      // Un bloqueo fallido puede dejar algo apagado en el estado: el vigía también arranca entonces.
+      if (res.ok || root.lockedCount > 0) root.startWatchdog()
+      if (res.ok && reason && reason !== "manual") root.notifyLocked(key, reason)
       root.evaluateSoon()
     })
     return ""

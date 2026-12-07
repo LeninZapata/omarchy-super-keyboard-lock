@@ -7,7 +7,7 @@ hand from the bar, or give it rules: when the computer is idle, while another ke
 connected, while a chosen app is in front, or during a time window. Unlock it your way, with a few
 mouse clicks or by holding a key combination, and never get stuck without a keyboard.
 
-**Status: v0.1.0.** Per-device locks by hand and by rule (idle, another keyboard, an app, a time
+**Status: v0.1.1.** Per-device locks by hand and by rule (idle, another keyboard, an app, a time
 window on chosen days), unlock with mouse clicks or a held key combination, an optional maximum
 lock time, a rules window behind your system password, and a safety net that turns everything
 back on when the screen locks or the shell stops.
