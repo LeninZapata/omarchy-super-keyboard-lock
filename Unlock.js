@@ -8,9 +8,11 @@ function comboId(rule) {
 }
 
 // Argumentos del lector, o null si no hace falta que corra (nada bloqueado y no se graba).
-// Clics: solo ratones NO bloqueados y legibles. Combinación: cualquier teclado legible, incluido
-// el bloqueado (Hyprland lo apaga, el kernel sigue entregando sus eventos).
-function readerArgs(rows, locks, rulesFor, recordPaths) {
+// Clics: solo ratones NO bloqueados y legibles, más los «relays» legibles (skl-devices: el virtual
+// de Super Mouse Gestures, que repite un ratón tomado en exclusiva y por el que llegan sus clics).
+// Combinación: cualquier teclado legible, incluido el bloqueado (Hyprland lo apaga, el kernel sigue
+// entregando sus eventos).
+function readerArgs(rows, locks, rulesFor, recordPaths, relays) {
   var lockedKeys = Object.keys(locks || {})
   var recording = recordPaths && recordPaths.length > 0
   if (lockedKeys.length === 0 && !recording) return null
@@ -29,6 +31,8 @@ function readerArgs(rows, locks, rulesFor, recordPaths) {
       click = click.concat(row.eventPaths)
     if (row.kind === "keyboard") hold = hold.concat(row.eventPaths)
   }
+  for (var k = 0; wantClick && relays && k < relays.length; k++)
+    if (relays[k].readable) click = click.concat(relays[k].eventPaths)
   var comboList = Object.keys(combos).sort()
   var args = []
   if (click.length) args = args.concat(["--click"], uniq(click))

@@ -2,6 +2,11 @@
 
 > What changed, by version (newest first; the last 10 are kept).
 
+## 0.1.2 - 2026-12-20 15:05
+---
+- [fix] The right-click unlock now works while Super Mouse Gestures is on. That plugin takes the mouse exclusively and passes its clicks on through its own virtual mouse, so the clicks never reached the unlock reader. They are now counted from that virtual mouse, which is still never listed as a lockable device
+- [fix] The Super Mouse Gestures virtual mouse is listed under «Others» as virtual instead of as a system button
+
 ## 0.1.1 - 2026-12-07 18:19
 ---
 - [fix] If a lock fails and a device cannot be turned back on, it stays in the lock record, so the watchdog and «unlock all» keep turning it on (before, the record was dropped)

@@ -5,7 +5,13 @@
   skl-devices --hypr F.json --udev G.json   → lo mismo desde capturas (tests/fixtures)
 
 Salida: {"rows": [{key, name, kind, lockable, readable, hyprNames, eventPaths}],
-         "others": [{hyprName, name, why}]}
+         "others": [{hyprName, name, why}],
+         "relays": [{name, readable, eventPaths}]}
+
+«relays» = ratones virtuales que REPITEN un ratón real que otro programa tomó en exclusiva
+(EVIOCGRAB): con Super Mouse Gestures encendido, /dev/input del ratón real ya no entrega nada a
+nadie y sus clics llegan por su virtual. Solo sirven para contar los N clics; nunca son filas ni
+se bloquean (siguen en «others» como virtuales).
 
 Hyprland llama «teclado» a todo lo que emite teclas (botones de encendido, auriculares, la parte
 teclado de un ratón). udev separa los teclados de verdad (`ID_INPUT_KEYBOARD=1`) y da el vid:pid.
@@ -21,6 +27,7 @@ botones de encendido, hotkeys, ni aparatos sin teclado ni ratón (Stream Deck, a
 import json, os, re, subprocess, sys
 
 TEST_VIRTUAL = "ydotoold-virtual-device"
+RELAYS = {"super-mouse-gestures-virtual-mouse"}   # slug de Hyprland del virtual de Super Mouse Gestures
 
 
 def slug(name):
@@ -90,7 +97,7 @@ def classify(hypr, nodes, can_read=None):
         if vp:
             group_nodes.setdefault(vp, []).append(n)
 
-    rows, others = {}, []
+    rows, others, relays = {}, [], []
     entries = [(d["name"], "keyboard") for d in hypr.get("keyboards", [])] + \
               [(d["name"], "pointer") for d in hypr.get("mice", [])] + \
               [(d.get("name", ""), "pointer") for d in hypr.get("touch", []) + hypr.get("tablets", [])]
@@ -103,7 +110,12 @@ def classify(hypr, nodes, can_read=None):
             continue
         vp = vidpid(ns)
         if not vp:
-            why = "virtual" if not ns or hname.startswith("hl-virtual") else "system"
+            relay = strip_suffix(hname) in RELAYS or hname in RELAYS
+            if relay:
+                paths = ["/dev/input/" + n["event"] for n in ns]
+                relays.append({"name": label, "eventPaths": paths,
+                               "readable": bool(paths) and all(can_read(p) for p in paths)})
+            why = "virtual" if relay or not ns or hname.startswith("hl-virtual") else "system"
             others.append({"hyprName": hname, "name": label, "why": why})
             continue
         g = group_nodes.get(vp, [])
@@ -146,7 +158,7 @@ def classify(hypr, nodes, can_read=None):
         r["readable"] = bool(paths) and all(can_read(p) for p in paths)
         out.append(r)
     out.sort(key=lambda r: ({"keyboard": 0, "mouse": 1, "touch": 2}[r["kind"]], r["name"].lower()))
-    return {"rows": out, "others": others}
+    return {"rows": out, "others": others, "relays": relays}
 
 
 def main(argv):

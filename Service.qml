@@ -29,6 +29,7 @@ Item {
   // Filas de bin/skl-devices: [{key, name, kind, lockable, readable, hyprNames, eventPaths}].
   property var rows: []
   property var others: []
+  property var relays: []                  // virtuales que repiten un ratón tomado (skl-devices)
   // {key: {hyprNames, reason, lockedAt, until}} — copia en memoria de state.json.
   property var locks: ({})
   readonly property int lockedCount: Object.keys(locks).length
@@ -125,6 +126,7 @@ Item {
         var r = null
         try { r = JSON.parse(text.trim().split("\n").pop()) } catch (e) { r = null }
         if (r && r.ok && r.data) {
+          root.relays = r.data.relays || []   // antes que rows: onRowsChanged ya lanza el lector con ellos
           root.rows = r.data.rows || []
           root.others = r.data.others || []
         }
@@ -379,9 +381,10 @@ Item {
   onRowsChanged: { updateReader(); evaluateSoon() }
   onSettingsChanged: { updateReader(); evaluateSoon() }
   onRecordPathsChanged: updateReader()
+  onRelaysChanged: updateReader()
 
   function updateReader() {
-    var args = Unlock.readerArgs(rows, locks, rulesFor, recordPaths)
+    var args = Unlock.readerArgs(rows, locks, rulesFor, recordPaths, relays)
     var key = args ? JSON.stringify(args) : ""
     if (key === readerKey && (readerProc.running || key === "")) return
     // Nunca parar y relanzar en el mismo tick: Quickshell entra en un bucle de salidas (miles por

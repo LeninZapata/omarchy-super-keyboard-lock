@@ -61,6 +61,16 @@ class Rows(unittest.TestCase):
         self.assertEqual(why["elgato-stream-deck-mk.2"], "no-keyboard")
         self.assertEqual(why["logitech-g535-wireless-gaming-headset-consumer-control"], "no-keyboard")
 
+    def test_mouse_gestures_virtual_is_a_relay_never_a_row(self):
+        hypr = {"keyboards": [], "mice": [{"name": "super-mouse-gestures-virtual-mouse"}]}
+        nodes = [{"event": "event30", "name": "Super Mouse Gestures virtual mouse", "props": {"ID_INPUT_MOUSE": "1"}}]
+        res = dev.classify(hypr, nodes, can_read=lambda p: True)
+        self.assertEqual(res["rows"], [])
+        self.assertEqual(res["others"][0]["why"], "virtual")
+        self.assertEqual(res["relays"], [{"name": "Super Mouse Gestures virtual mouse",
+                                          "eventPaths": ["/dev/input/event30"], "readable": True}])
+        self.assertEqual(run()["relays"], [])
+
     def test_readable_needs_every_node(self):
         res = dev.classify(HYPR, UDEV, can_read=lambda p: p != "/dev/input/event9")
         r = {x["key"]: x for x in res["rows"]}

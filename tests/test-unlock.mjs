@@ -20,6 +20,12 @@ assert.deepEqual(plain(a), ["--click", "/dev/input/event4", "/dev/input/event6",
 // el ratón bloqueado no cuenta clics
 a = U.readerArgs(rows, { kb: {}, ms: {} }, rulesFor, []);
 assert.equal(a.indexOf("--click"), -1);
+// relay (virtual de Super Mouse Gestures): cuenta clics si es legible; no hace correr el lector solo
+const relays = [{ name: "Super Mouse Gestures virtual mouse", readable: true, eventPaths: ["/dev/input/event30"] },
+                { name: "x", readable: false, eventPaths: ["/dev/input/event31"] }];
+a = U.readerArgs(rows, { kb: {}, ms: {} }, rulesFor, [], relays);
+assert.deepEqual(plain(a.slice(0, 2)), ["--click", "/dev/input/event30"]);
+assert.equal(U.readerArgs(rows, {}, rulesFor, [], relays), null);
 // grabar sin nada bloqueado (H3)
 assert.deepEqual(plain(U.readerArgs(rows, {}, rulesFor, ["/dev/input/event3"])), ["--record", "/dev/input/event3"]);
 
