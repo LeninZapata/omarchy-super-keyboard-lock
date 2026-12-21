@@ -378,6 +378,17 @@ Item {
   property int lastUnlockAt: 0
 
   onLocksChanged: updateReader()
+
+  // Super Mouse Gestures (0.1.3): con algo bloqueado, un gesto podría mandar atajos de teclado, así que
+  // se le pide una PAUSA por su IPC (no se apaga: su ajuste no cambia y al soltarlo todo vuelve solo).
+  // Al pausar suelta el ratón y su virtual desaparece: los clics de desbloqueo vuelven a leerse del
+  // ratón real (relays se refresca por udev). Sin ese plugin instalado la orden no hace nada.
+  readonly property bool gesturesPaused: lockedCount > 0
+  onGesturesPausedChanged: syncGestures()
+  function syncGestures() {
+    Quickshell.execDetached(["omarchy-shell", "leninzapata.super-mouse-gestures",
+                             gesturesPaused ? "pause" : "resume", "keyboard-lock"])
+  }
   onRowsChanged: { updateReader(); evaluateSoon() }
   onSettingsChanged: { updateReader(); evaluateSoon() }
   onRecordPathsChanged: updateReader()

@@ -2,6 +2,10 @@
 
 > What changed, by version (newest first; the last 10 are kept).
 
+## 0.1.3 - 2026-12-20 23:48
+---
+- [new] While anything is locked, Super Mouse Gestures (if installed) is paused, so a gesture cannot send keyboard shortcuts or move the pointer of a locked mouse. Its own on/off setting is not changed, and the gestures come back by themselves when everything is unlocked
+
 ## 0.1.2 - 2026-12-20 15:05
 ---
 - [fix] The right-click unlock now works while Super Mouse Gestures is on. That plugin takes the mouse exclusively and passes its clicks on through its own virtual mouse, so the clicks never reached the unlock reader. They are now counted from that virtual mouse, which is still never listed as a lockable device
